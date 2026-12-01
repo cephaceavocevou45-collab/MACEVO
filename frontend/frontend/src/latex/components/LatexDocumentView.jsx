@@ -11,6 +11,7 @@
 import { FileText } from "lucide-react";
 
 import {useEditorContext} from "../../pages/Reports/Editor/EditorContext";
+import { sanitizeRichHtml } from "../../core/security/sanitizeHtml";
 
 function LatexDocumentView() {
 
@@ -95,7 +96,7 @@ function LatexDocumentView() {
 
                     dangerouslySetInnerHTML={{
 
-                        __html: editor.getHTML()
+                        __html: sanitizeRichHtml(editor.getHTML())
 
                     }}
 

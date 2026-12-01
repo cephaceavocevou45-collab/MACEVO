@@ -26,9 +26,9 @@
  *       ↓
  *   AssistantService (authentification, historique, documents)
  *       ↓
- *   MACEVO_IA API (raisonnement et génération)
+ *   AIService intégré au backend MACEVO
  *       ↓
- *   Fournisseur configuré côté MACEVO_IA
+ *   Fournisseur configuré côté MACEVO
  *
  * ==========================================================
  */

@@ -1,4 +1,15 @@
 import { Node, mergeAttributes } from '@tiptap/core'
+import { sanitizeRichHtml } from '../../../../core/security/sanitizeHtml'
+
+const boundedNumber = (value, fallback, min, max) => {
+  const number = Number(value)
+  return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback
+}
+
+const safeColor = (value, fallback) => {
+  if (typeof value !== 'string' || typeof CSS === 'undefined') return fallback
+  return CSS.supports('color', value) ? value : fallback
+}
 
 export const ScientificShapeExtension = Node.create({
   name: 'scientificShape',
@@ -61,10 +72,10 @@ export const ScientificShapeExtension = Node.create({
   },
 
   renderHTML({ HTMLAttributes, node }) {
-    const x = node.attrs.x ?? 100;
-    const y = node.attrs.y ?? 100;
-    const width = node.attrs.width ?? 180;
-    const height = node.attrs.height ?? 120;
+    const x = boundedNumber(node.attrs.x, 100, -10000, 10000);
+    const y = boundedNumber(node.attrs.y, 100, -10000, 10000);
+    const width = boundedNumber(node.attrs.width, 180, 1, 4000);
+    const height = boundedNumber(node.attrs.height, 120, 1, 4000);
 
     return [
       'div',
@@ -102,14 +113,14 @@ export const ScientificShapeExtension = Node.create({
 
       const updateStyleAndSize = () => {
         dom.style.position = 'absolute'
-        dom.style.left = `${node.attrs.x ?? 100}px`
-        dom.style.top = `${node.attrs.y ?? 100}px`
-        dom.style.width = `${node.attrs.width ?? 180}px`
-        dom.style.height = `${node.attrs.height ?? 120}px`
+        dom.style.left = `${boundedNumber(node.attrs.x, 100, -10000, 10000)}px`
+        dom.style.top = `${boundedNumber(node.attrs.y, 100, -10000, 10000)}px`
+        dom.style.width = `${boundedNumber(node.attrs.width, 180, 1, 4000)}px`
+        dom.style.height = `${boundedNumber(node.attrs.height, 120, 1, 4000)}px`
 
         const shapeType = node.attrs.shapeType || 'rectangle'
-        const bg = node.attrs.backgroundColor || '#ffffff'
-        const border = node.attrs.borderColor || '#1e293b'
+        const bg = safeColor(node.attrs.backgroundColor, '#ffffff')
+        const border = safeColor(node.attrs.borderColor, '#1e293b')
 
         contentWrapper.style.backgroundColor = bg
         contentWrapper.style.borderColor = border
@@ -129,22 +140,22 @@ export const ScientificShapeExtension = Node.create({
           case 'triangle':
             contentWrapper.style.border = 'none'
             contentWrapper.style.backgroundColor = 'transparent'
-            contentWrapper.innerHTML = `
+            contentWrapper.innerHTML = sanitizeRichHtml(`
               <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; top:0; left:0;">
                 <polygon points="50,0 100,100 0,100" fill="${bg}" stroke="${border}" stroke-width="4"/>
               </svg>
               <div style="position:relative; z-index:2; width:100%; height:100%; display:flex; align-items:center; justify-content:center;">${formatVisualContent(node.attrs.htmlContent)}</div>
-            `
+            `)
             return
           case 'losange':
             contentWrapper.style.border = 'none'
             contentWrapper.style.backgroundColor = 'transparent'
-            contentWrapper.innerHTML = `
+            contentWrapper.innerHTML = sanitizeRichHtml(`
               <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; top:0; left:0;">
                 <polygon points="50,0 100,50 50,100 0,50" fill="${bg}" stroke="${border}" stroke-width="4"/>
               </svg>
               <div style="position:relative; z-index:2; width:100%; height:100%; display:flex; align-items:center; justify-content:center;">${formatVisualContent(node.attrs.htmlContent)}</div>
-            `
+            `)
             return
           case 'pentagone':
             contentWrapper.style.clipPath = 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)'
@@ -158,28 +169,28 @@ export const ScientificShapeExtension = Node.create({
           case 'ligne':
             contentWrapper.style.border = 'none'
             contentWrapper.style.backgroundColor = 'transparent'
-            contentWrapper.innerHTML = `
+            contentWrapper.innerHTML = sanitizeRichHtml(`
               <svg width="100%" height="100%" preserveAspectRatio="none" style="position:absolute; top:0; left:0;">
                 <line x1="0" y1="100%" x2="100%" y2="0" stroke="${border}" stroke-width="4"/>
               </svg>
-            `
+            `)
             return
           case 'fleche_droite':
             contentWrapper.style.border = 'none'
             contentWrapper.style.backgroundColor = 'transparent'
-            contentWrapper.innerHTML = `
+            contentWrapper.innerHTML = sanitizeRichHtml(`
               <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; top:0; left:0;">
                 <line x1="0" y1="50" x2="85" y2="50" stroke="${border}" stroke-width="6"/>
                 <polygon points="80,30 100,50 80,70" fill="${border}"/>
               </svg>
-            `
+            `)
             return
           default:
             break
         }
 
         if (node.attrs.htmlContent) {
-          contentWrapper.innerHTML = formatVisualContent(node.attrs.htmlContent)
+          contentWrapper.innerHTML = sanitizeRichHtml(formatVisualContent(node.attrs.htmlContent))
         }
       }
 
@@ -259,10 +270,20 @@ export const ScientificShapeExtension = Node.create({
         toolbar.style.zIndex = '100'
         toolbar.style.fontSize = '11px'
         toolbar.style.whiteSpace = 'nowrap'
-        toolbar.innerHTML = `
-          <span>Forme : <b>${node.attrs.shapeType}</b></span>
-          <button type="button" data-action="delete" style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:bold;">✕ Supprimer</button>
-        `
+        const toolbarLabel = document.createElement('span')
+        toolbarLabel.textContent = `Forme : ${String(node.attrs.shapeType || 'rectangle')}`
+        const deleteButton = document.createElement('button')
+        deleteButton.type = 'button'
+        deleteButton.dataset.action = 'delete'
+        deleteButton.textContent = '✕ Supprimer'
+        Object.assign(deleteButton.style, {
+          background: 'none',
+          border: 'none',
+          color: '#f87171',
+          cursor: 'pointer',
+          fontWeight: 'bold',
+        })
+        toolbar.append(toolbarLabel, deleteButton)
         toolbar.addEventListener('click', (e) => {
           e.stopPropagation()
           if (e.target.getAttribute('data-action') === 'delete') {

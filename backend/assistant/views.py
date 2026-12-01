@@ -16,16 +16,14 @@ Architecture :
         ↓
     AssistantService
         ↓
-    MACEVO_IA HTTP API
-        ↓
-    MACEVO_IA AIService / Router
+    AIService / Router du backend principal
         ↓
     Fournisseur configuré (Ollama, OpenAI, ...)
 
 
 Streaming :
 
-    MACEVO_IA stream NDJSON
+    AIService stream
         ↓
     AssistantService.stream_message()
         ↓

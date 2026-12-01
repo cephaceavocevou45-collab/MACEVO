@@ -32,6 +32,7 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
+import { sanitizeRichHtml } from "../../core/security/sanitizeHtml";
 
 import {
   ArrowLeft,
@@ -1120,8 +1121,7 @@ export default function ViewReport() {
                     [&_[data-latex]]:text-center
                   "
                   dangerouslySetInnerHTML={{
-                    __html:
-                      contentHtml,
+                    __html: sanitizeRichHtml(contentHtml),
                   }}
                 />
               ) : (

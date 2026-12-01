@@ -6,16 +6,16 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from assistant.macevo_ia_client import MacevoIAClient
 from projects.models import ScientificProject
 from projects.selectors import ProjectSelector
+from projects.services.ai_service import AIService
 
 
 logger = logging.getLogger(__name__)
 
 
 class ProjectPlanGenerationView(APIView):
-    """Génère et sauvegarde un plan scientifique via MACEVO_IA."""
+    """Génère et sauvegarde un plan scientifique avec le moteur MACEVO."""
 
     permission_classes = [IsAuthenticated]
 
@@ -81,11 +81,7 @@ class ProjectPlanGenerationView(APIView):
         ]
 
         try:
-            raw_response = MacevoIAClient.chat(
-                messages=messages,
-                user_id=request.user.pk,
-                project_id=project.pk,
-            )
+            raw_response = AIService.chat(messages=messages)
             response_text = raw_response.strip()
             fence = chr(96) * 3
             if response_text.startswith(fence):
@@ -121,7 +117,7 @@ class ProjectPlanGenerationView(APIView):
             return Response(
                 {
                     "detail": (
-                        "MACEVO_IA n'a pas retourné un plan exploitable. "
+                        "MACEVO n'a pas retourné un plan exploitable. "
                         "Aucun plan n'a été sauvegardé."
                     )
                 },
@@ -135,7 +131,7 @@ class ProjectPlanGenerationView(APIView):
             return Response(
                 {
                     "detail": (
-                        "Le service MACEVO_IA est momentanément indisponible. "
+                        "Le moteur IA de MACEVO est momentanément indisponible. "
                         "Le projet n'a pas été modifié."
                     )
                 },

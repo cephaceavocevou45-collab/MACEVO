@@ -17,6 +17,7 @@ import {
   serializeMacevoDocument,
 } from "../../core/document/macevoDocumentModel";
 import { renderTemplateDocument } from "../../core/document/templateDocumentRenderer";
+import { sanitizeRichHtml } from "../../core/security/sanitizeHtml";
 import { getRegionalPageFormat } from "../../services/internationalDocumentFactory";
 import {
   createAcademicStandardsSnapshot,
@@ -419,7 +420,7 @@ function DocumentPreview({ template }) {
         <div
           className="absolute top-0 left-1/2 w-[794px] origin-top"
           style={{ transform: "translateX(-50%) scale(0.35)" }}
-          dangerouslySetInnerHTML={{ __html: renderedDocument }}
+          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(renderedDocument) }}
         />
       </div>
       <div
@@ -470,7 +471,7 @@ function DocumentPagePreview({ template, document }) {
     <div className="mx-auto w-full max-w-[900px] overflow-x-auto rounded-sm bg-slate-200 shadow-xl">
       <div
         className="min-h-[900px] bg-white text-slate-900"
-        dangerouslySetInnerHTML={{ __html: renderedDocument }}
+        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(renderedDocument) }}
       />
     </div>
   );

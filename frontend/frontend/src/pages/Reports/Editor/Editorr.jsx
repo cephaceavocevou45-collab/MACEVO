@@ -12,6 +12,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { FileText, Check, Minus, Plus, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { EditorContent } from "@tiptap/react";
+import { sanitizeRichHtml } from "../../../core/security/sanitizeHtml";
 
 import RibbonContainer from "./Ribbon/RibbonContainer";
 import Sidebar from "../../../components/Sidebar";
@@ -593,7 +594,7 @@ function PageRail({ editor, pageCount, currentPage, pageWidth, pageHeight, open,
                                 <span
                                     className="macevo-page-thumbnail-content"
                                     dangerouslySetInnerHTML={{
-                                        __html: page?.html || "",
+                                        __html: sanitizeRichHtml(page?.html || ""),
                                     }}
                                 />
                             </span>

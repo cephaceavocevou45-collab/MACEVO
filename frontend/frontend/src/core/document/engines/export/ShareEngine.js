@@ -9,6 +9,8 @@
  * ============================================================
  */
 
+import { sanitizeRichHtml } from "../../../security/sanitizeHtml";
+
 class ShareEngine {
     constructor() {
         this.baseUrl = window.location.origin;
@@ -64,7 +66,7 @@ class ShareEngine {
 
     stripHtml(html) {
         const tmp = document.createElement("DIV");
-        tmp.innerHTML = html;
+        tmp.innerHTML = sanitizeRichHtml(html);
         return tmp.textContent || tmp.innerText || "";
     }
 }

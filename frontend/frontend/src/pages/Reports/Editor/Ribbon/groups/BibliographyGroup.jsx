@@ -20,6 +20,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { sanitizeReferenceHtml as sanitizeReferenceMarkup } from "../../../../../core/security/sanitizeHtml";
 
 import {
     BookOpen,
@@ -73,12 +74,7 @@ function sanitizeReferenceHtml(value) {
         return "";
     }
 
-    return String(value)
-        .replace(
-            /<(?!\/?(?:em|i|strong|b|u|sup|sub)\b)[^>]*>/gi,
-            ""
-        )
-        .trim();
+    return sanitizeReferenceMarkup(String(value)).trim();
 }
 
 /**

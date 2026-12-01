@@ -12,6 +12,8 @@
  * ============================================================
  */
 
+import { sanitizeRichHtml } from "../../../../security/sanitizeHtml";
+
 class DocumentParser {
 
     /* ======================================================
@@ -30,7 +32,7 @@ class DocumentParser {
 
         const container = document.createElement("div");
 
-        container.innerHTML = html;
+        container.innerHTML = sanitizeRichHtml(html);
 
         const blocks = [];
 

@@ -14,15 +14,13 @@ Architecture :
           ↓
     DocumentService
           ↓
-    MACEVO_IA HTTP API
-          ↓
-    MACEVO_IA AIService / Router
+    MACEVO AIService / Router
           ↓
     Fournisseur configuré (Ollama, OpenAI, ...)
 
 Streaming :
 
-    MACEVO_IA stream
+    MACEVO stream
        ↓
     AssistantService.stream_message()
        ↓
@@ -451,7 +449,7 @@ class AssistantService:
         conversation,
     ):
         """
-        Retourne l'historique que le backend applicatif transmet à MACEVO_IA.
+        Retourne l'historique transmis au moteur IA du backend principal.
         """
 
         return MessageSelector.as_chat_history(
@@ -775,12 +773,12 @@ class AssistantService:
         3. message utilisateur ;
         4. historique ;
         5. contexte document ;
-        6. génération par MACEVO_IA ;
+        6. génération par AIService dans le backend principal ;
         7. sauvegarde réponse ;
         8. retour final.
         """
 
-        from .macevo_ia_client import MacevoIAClient
+        from projects.services.ai_service import AIService
 
         # -------------------------------------------------
         # Normalisation
@@ -900,16 +898,7 @@ class AssistantService:
 
         try:
 
-            ai_response = MacevoIAClient.chat(
-                messages=history,
-                user_id=getattr(user, "pk", None),
-                conversation_id=getattr(conversation, "pk", None),
-                project_id=getattr(
-                    getattr(conversation, "scientific_project", None),
-                    "pk",
-                    None,
-                ),
-            )
+            ai_response = AIService.chat(messages=history)
 
         except Exception:
 
@@ -990,16 +979,16 @@ class AssistantService:
 
             AssistantService.stream_message()
                 ↓
-            MACEVO_IA HTTP stream
+            AIService.stream_chat()
                 ↓
-            Fournisseur configuré dans MACEVO_IA
+            Fournisseur configuré dans le backend MACEVO
                 ↓
             Django StreamingHttpResponse
                 ↓
             Frontend
         """
 
-        from .macevo_ia_client import MacevoIAClient
+        from projects.services.ai_service import AIService
 
         # =================================================
         # NORMALISATION
@@ -1133,16 +1122,7 @@ class AssistantService:
 
         try:
 
-            stream = MacevoIAClient.stream_chat(
-                messages=history,
-                user_id=getattr(user, "pk", None),
-                conversation_id=getattr(conversation, "pk", None),
-                project_id=getattr(
-                    getattr(conversation, "scientific_project", None),
-                    "pk",
-                    None,
-                ),
-            )
+            stream = AIService.stream_chat(messages=history)
 
             for event in stream:
 
@@ -1429,5 +1409,5 @@ class AssistantService:
             "attachments": True,
             "conversation_management": True,
             "document_context": True,
-            "ai_service": "MACEVO_IA",
+            "ai_service": "MACEVO",
         }

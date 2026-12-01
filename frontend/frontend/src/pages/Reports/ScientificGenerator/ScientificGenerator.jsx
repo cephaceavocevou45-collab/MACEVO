@@ -665,7 +665,7 @@ export default function ScientificGenerator() {
       setGenerationError(
         error.response?.data?.detail ||
           error.message ||
-          "La génération a échoué. Vérifiez que MACEVO_IA est démarré, puis réessayez."
+          "La génération a échoué. Vérifiez que le backend MACEVO et son fournisseur IA sont disponibles, puis réessayez."
       );
       setIsGeneratingPlan(false);
       return;

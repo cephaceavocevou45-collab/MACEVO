@@ -11,6 +11,7 @@
  */
 
 import html2pdf from "html2pdf.js";
+import { sanitizeRichHtml } from "../../../security/sanitizeHtml";
 
 class PdfEngine {
 
@@ -70,7 +71,7 @@ class PdfEngine {
         container.className = "macevo-pdf-document";
         container.style.width = `${contentWidth}px`;
         container.style.boxSizing = "border-box";
-        container.innerHTML = html;
+        container.innerHTML = sanitizeRichHtml(html);
 
         const style = document.createElement("style");
         style.textContent = `

@@ -1,3 +1,0 @@
-"""
-MACEVO - Import Format Detectors
-"""

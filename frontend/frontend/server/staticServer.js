@@ -91,6 +91,9 @@ const server = createServer((request, response) => {
     "Content-Length": contentLength,
     "Content-Type": contentTypes.get(extension) || "application/octet-stream",
     "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   });
 
   if (request.method === "HEAD") {

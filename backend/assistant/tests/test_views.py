@@ -97,7 +97,7 @@ class ProjectConversationChatTests(APITestCase):
         self.client.force_authenticate(user=self.user)
 
     @patch(
-        "assistant.macevo_ia_client.MacevoIAClient.chat",
+        "projects.services.ai_service.AIService.chat",
         return_value="Réponse fondée sur le projet.",
     )
     def test_chat_receives_only_the_conversation_project_context(self, chat):
@@ -140,10 +140,6 @@ class ProjectConversationChatTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(
-            chat.call_args.kwargs["project_id"],
-            project.pk,
-        )
         system_context = "\n".join(
             item["content"]
             for item in chat.call_args.kwargs["messages"]

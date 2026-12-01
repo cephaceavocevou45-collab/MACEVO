@@ -65,7 +65,7 @@ class ScientificProjectAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     @patch(
-        "projects.views.generation.MacevoIAClient.chat",
+        "projects.views.generation.AIService.chat",
         return_value=(
             '{"chapters":[{"title":"Cadre théorique",'
             '"objective":"Définir les concepts",'
@@ -73,7 +73,7 @@ class ScientificProjectAPITests(APITestCase):
             '"purpose":"Clarifier le vocabulaire"}]}]}'
         ),
     )
-    def test_plan_generation_uses_macevo_ia_and_persists_review_state(self, chat):
+    def test_plan_generation_uses_main_ai_service_and_persists_review_state(self, chat):
         project = ScientificProject.objects.create(
             author=self.user,
             title="Mémoire sur un système scientifique",
@@ -94,10 +94,10 @@ class ScientificProjectAPITests(APITestCase):
             project.research_plan["chapters"][0]["title"],
             "Cadre théorique",
         )
-        self.assertEqual(chat.call_args.kwargs["project_id"], project.pk)
+        self.assertIn("messages", chat.call_args.kwargs)
 
     @patch(
-        "projects.views.generation.MacevoIAClient.chat",
+        "projects.views.generation.AIService.chat",
         return_value="Je ne peux pas produire le plan.",
     )
     def test_invalid_ai_plan_is_not_saved(self, chat):

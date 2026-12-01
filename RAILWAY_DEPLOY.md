@@ -1,81 +1,44 @@
 # Déploiement Railway de MACEVO
 
-Le dépôt contient un frontend Vite/React et deux applications Django
-distinctes. Les trois applications et PostgreSQL sont hébergés dans le même
-projet Railway.
+Le dépôt contient un frontend React, un backend Django MACEVO et PostgreSQL. Le moteur de l'assistant IA est intégré au backend principal : aucun second service Django n'est nécessaire.
 
-## Services
+## Services Railway
 
-Créer un projet Railway relié au dépôt GitHub `cephaceavocevou45-collab/MACEVO`,
-branche `main`, puis ajouter les services suivants. Pour les deux services
-Django, choisir le répertoire racine `backend` et le builder Dockerfile.
+Créer un projet relié au dépôt GitHub `cephaceavocevou45-collab/MACEVO`, branche `main`, puis configurer :
 
-| Service | Commande de démarrage | Domaine public |
-| --- | --- | --- |
-| `macevo-api` | `sh scripts/start-main.sh` | Oui |
-| `macevo-ia` | `sh scripts/start-macevo-ia.sh` | Non, accès privé uniquement |
-| `macevo-frontend` | `npm start` | Oui |
-| PostgreSQL | Modèle PostgreSQL Railway | Non |
+| Service | Racine | Démarrage | Domaine public |
+| --- | --- | --- | --- |
+| `macevo-api` | `/backend` | `sh scripts/start-main.sh` | Oui |
+| `macevo-frontend` | `/frontend/frontend` | `npm start` | Oui |
+| PostgreSQL | Modèle Railway | — | Non |
 
-Racines de service : `/backend` pour les deux services Django et
-`/frontend/frontend` pour le frontend Vite. Le service PostgreSQL doit être
-référencé depuis `macevo-api` dans la variable `DATABASE_URL`. Le frontend
-utilise `VITE_API_BASE_URL` pour joindre l’API publique Railway.
+Référencer PostgreSQL depuis `macevo-api` dans `DATABASE_URL`. Le frontend utilise `VITE_API_BASE_URL` pour joindre l'API publique Railway.
 
-## Variables à configurer dans Railway
+## Variables
 
-Régler ces variables depuis les paramètres Railway. Ne pas les ajouter au dépôt.
+Régler les variables dans Railway sans les ajouter au dépôt ni les partager dans les journaux ou conversations.
 
 ### `macevo-api`
 
 - `ENVIRONMENT=production`
 - `DJANGO_DEBUG=False`
 - `DJANGO_SECRET_KEY` : secret généré pour Django
-- `DJANGO_ALLOWED_HOSTS` : domaine Railway du service et domaine API personnalisé éventuel
-- `DJANGO_CORS_ALLOWED_ORIGINS` : origine HTTPS exacte du frontend Railway
-- `DATABASE_URL` : référence Railway vers le PostgreSQL de ce projet
-- `MACEVO_IA_BASE_URL` : URL privée du service `macevo-ia`
-- `MACEVO_IA_SERVICE_TOKEN` : jeton interne partagé avec `macevo-ia`
-- `MACEVO_IA_TIMEOUT=120`
-- `AI_PROVIDER` et la configuration du fournisseur choisi (`OLLAMA_BASE_URL`,
-  `OLLAMA_MODEL`, ou nom et clé du fournisseur distant configuré)
-
-### `macevo-ia`
-
-- `DJANGO_DEBUG=False`
-- `DJANGO_SECRET_KEY` : secret Django dédié
-- `DJANGO_ALLOWED_HOSTS` : domaine privé Railway de `macevo-ia`
-- `MACEVO_IA_SERVICE_TOKEN` : même jeton interne que celui utilisé par l’API
-- `AI_PROVIDER` et la configuration du fournisseur IA choisi
+- `DJANGO_ALLOWED_HOSTS` : domaine Railway du backend et domaines API éventuels
+- `DJANGO_CORS_ALLOWED_ORIGINS` : origine HTTPS exacte du frontend
+- `DATABASE_URL` : référence Railway vers PostgreSQL
+- `AI_PROVIDER` et les paramètres nécessaires au fournisseur IA choisi
 
 ### `macevo-frontend`
 
-- `VITE_API_BASE_URL` : URL publique du backend suivie de `/api/`, par exemple
-  `https://macevo-production.up.railway.app/api/`
-- `VITE_GOOGLE_CLIENT_ID` : seulement si l’authentification Google est activée
+- `VITE_API_BASE_URL` : URL publique du backend suivie de `/api/`
+- `VITE_GOOGLE_CLIENT_ID` : seulement si l'authentification Google est activée
 
-Après avoir généré le domaine public du frontend, ajouter son origine HTTPS à
-`DJANGO_CORS_ALLOWED_ORIGINS` sur `macevo-api`.
+Ajouter l'origine HTTPS du frontend à `DJANGO_CORS_ALLOWED_ORIGINS`.
 
-Les valeurs de secrets ne doivent être saisies que dans les paramètres Railway.
-Ne pas les communiquer dans le dépôt, les journaux ou une conversation.
+## Données et exploitation
 
-## Données et limites à régler avant la mise en production
-
-- Le PostgreSQL Railway créé ici sera neuf. La base SQLite locale contient des
-  données qui ne sont pas incluses dans GitHub ; ce déploiement ne les importe
-  pas. Un transfert doit être planifié et vérifié séparément avant de basculer
-  des utilisateurs.
-- Attacher un volume Railway au service `macevo-api` sur `/app/media` pour
-  conserver les pièces jointes, documents et fichiers générés entre les
-  déploiements. Sans volume ou stockage objet, ces fichiers sont temporaires.
-- MACEVO_IA n’a pas de stockage PostgreSQL partagé : ses anciennes tables ne
-  doivent pas être fusionnées avec celles du backend principal.
-- Le service IA ne répondra pas avec Ollama tant que `OLLAMA_BASE_URL` ne pointe
-  pas vers un serveur Ollama accessible depuis Railway. Un Ollama local sur le
-  PC n’est pas joignable depuis Railway. Sinon, configurer un fournisseur API.
-- Le Dockerfile installe TeX Live, Biber et Tesseract. Cela augmente la durée de
-  build, la taille de l’image et la consommation Railway. Vérifier le plan et le
-  coût estimé avant d’activer les services.
-- Vérifier `/api/health/`, l’authentification, les téléversements et les exports
-  avec le domaine Railway du frontend avant de retirer l’ancien hébergement.
+- La base PostgreSQL Railway est neuve. Les données SQLite locales ne sont pas automatiquement importées ; planifier et vérifier un transfert avant toute bascule d'utilisateurs.
+- Attacher un volume au backend sur `/app/media` pour conserver les pièces jointes et exports, ou configurer un stockage objet.
+- Ollama local sur un ordinateur n'est pas accessible depuis Railway. Utiliser un endpoint Ollama joignable depuis Railway ou configurer un fournisseur API.
+- Le Dockerfile inclut TeX Live, Biber et Tesseract, ce qui augmente la durée et la taille du build.
+- Vérifier `/api/health/`, l'authentification, les téléversements et les exports avec le domaine Railway avant la mise en production.

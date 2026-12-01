@@ -4,7 +4,7 @@ Vérification mise à jour le 13 octobre 2026. Ce document distingue les essais 
 
 ## Bases de données
 
-- Le backend principal et MACEVO_IA lisent la configuration partagée `backend/.env`. Le backend principal utilise encore SQLite dans l’environnement courant, car `DATABASE_URL` n’y est pas configurée. MACEVO_IA conserve également son SQLite isolé : ses anciennes tables `assistant_*` ne sont pas compatibles avec celles du backend principal.
+- Le backend principal utilise l'unique configuration `backend/.env`. Au moment de cette vérification historique, il utilisait SQLite localement. Le second service IA décrit dans les notes ci-dessous a depuis été retiré ; l'assistant utilise désormais le `AIService` intégré au backend principal.
 - PostgreSQL 15 est installé et le service local du port 5432 accepte les connexions. Une connexion en lecture seule avec les identifiants système par défaut est refusée faute de mot de passe ; aucune valeur n’a été devinée et aucune modification n’a été faite sur cette instance.
 - Le pilote `psycopg[binary]` est installé dans l’environnement du backend et demeure déclaré dans `requirements.txt`.
 - Pour vérifier Django sans toucher au service ou aux bases locales, un cluster PostgreSQL UTF-8 jetable a été démarré sur le port 55432. Toutes les migrations Django et la suite backend ciblée y ont été exécutées. Ce résultat valide la compatibilité technique des migrations avec PostgreSQL, mais ne migre pas les données locales ni la production.
@@ -12,14 +12,12 @@ Vérification mise à jour le 13 octobre 2026. Ce document distingue les essais 
 - Deux commandes de migration contrôlée sont disponibles : `python manage.py export_postgres_migration_bundle --output-dir <nouveau-dossier>` crée une copie SQLite, un fixture UTF-8, l’archive des médias et leurs empreintes ; `python manage.py import_postgres_migration_bundle <dossier-du-bundle> --confirm-empty-database` vérifie ces empreintes puis refuse toute cible PostgreSQL qui contient déjà des données applicatives ou tout fichier média en collision. L’export ne modifie pas la source. L’import restaure dans une transaction et nettoie les seuls médias créés si l’import échoue.
 - Ces commandes ont été testées sur une base source de test et sur PostgreSQL jetable. Aucune n’a été lancée contre les bases utilisateur ou de production. Un bundle contient une sauvegarde complète et des fichiers personnels : son dossier de sortie doit être neuf, à accès restreint, stocké de façon chiffrée et conservé selon la politique de l’établissement. L’import réel devra être précédé d’une sauvegarde distincte de la cible et d’une vérification humaine des comptes/données.
 
-## Ollama, MACEVO_IA et assistant
+## Ollama et assistant (constats historiques)
 
 - L’API Ollama locale répond. Le modèle configuré `qwen3:1.7b` est installé. Un appel réel `/api/generate` a terminé avec la réponse `4` à la question `2+2`.
-- Le client Django a effectué un appel réel à MACEVO_IA et reçu une réponse du modèle. Un parcours réel par l’API principale a également retourné HTTP 200 et le journal applicatif indique que la réponse a été enregistrée.
-- Le streaming réel MACEVO_IA a émis 345 événements, dont des fragments de contenu, sans événement d’erreur.
+- Les essais historiques du client Django séparé ont obtenu une réponse du modèle et du streaming. Ils documentent l'ancien montage et ne décrivent pas l'architecture actuelle.
 - Une génération réelle de plan scientifique a retourné trois chapitres, les a sauvegardés à l’état `needs_review`, puis l’endpoint de validation a enregistré `validated` et son horodatage.
-- Une réponse de conversation de suivi a dépassé le délai MACEVO_IA configuré à 120 secondes. Une réponse très courte du petit modèle a aussi ajouté une affirmation non demandée. La chaîne existe, mais sa latence et sa fiabilité scientifique ne sont pas encore garanties pour des échanges longs.
-- L’accès sans jeton au endpoint MACEVO_IA a retourné HTTP 403 ; le jeton configuré n’a jamais été affiché.
+- Les anciennes limites de latence et de qualité de réponse restent des observations historiques ; la chaîne active utilise le fournisseur configuré dans le backend principal.
 
 ## Mémoire, imports et recherche documentaire
 

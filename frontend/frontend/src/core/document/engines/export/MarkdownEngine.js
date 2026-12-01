@@ -9,6 +9,8 @@
  * ============================================================
  */
 
+import { sanitizeRichHtml } from "../../../security/sanitizeHtml";
+
 class MarkdownEngine {
     constructor() {
         this.turndownService = null; // Prêt pour une intégration avec turndown ou un convertisseur équivalent
@@ -89,7 +91,7 @@ class MarkdownEngine {
 
     htmlToMarkdown(html) {
         // Conversion basique robuste (peut être remplacée par une librairie dédiée si besoin)
-        let md = html;
+        let md = sanitizeRichHtml(html);
         md = md.replace(/<h1>(.*?)<\/h1>/gi, "# $1\n\n");
         md = md.replace(/<h2>(.*?)<\/h2>/gi, "## $1\n\n");
         md = md.replace(/<h3>(.*?)<\/h3>/gi, "### $1\n\n");

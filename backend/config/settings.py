@@ -31,14 +31,41 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Sécurité
 # =====================================================
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or secrets.token_urlsafe(50)
-
 DEBUG = os.getenv("DJANGO_DEBUG", "False").strip().lower() in {
     "1",
     "true",
     "yes",
     "on",
 }
+
+DEPLOYMENT_ENV = os.getenv(
+    "ENVIRONMENT",
+    os.getenv("DJANGO_ENV", "development"),
+).strip().lower()
+IS_PRODUCTION = DEPLOYMENT_ENV == "production"
+
+configured_secret_key = os.getenv("DJANGO_SECRET_KEY", "").strip()
+if IS_PRODUCTION and not configured_secret_key:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY doit être configurée en production."
+    )
+SECRET_KEY = configured_secret_key or secrets.token_urlsafe(50)
+
+if IS_PRODUCTION and DEBUG:
+    raise ImproperlyConfigured("DJANGO_DEBUG doit être False en production.")
+
+# Railway termine TLS en amont du conteneur. Respecter son indicateur HTTPS.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = IS_PRODUCTION
+SECURE_REDIRECT_EXEMPT = [r"^health/$", r"^api/health/$"]
+SECURE_HSTS_SECONDS = 31_536_000 if IS_PRODUCTION else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = IS_PRODUCTION
+SECURE_HSTS_PRELOAD = False
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+CSRF_COOKIE_SECURE = IS_PRODUCTION
+X_FRAME_OPTIONS = "DENY"
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -48,6 +75,10 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
+if IS_PRODUCTION and (not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS):
+    raise ImproperlyConfigured(
+        "DJANGO_ALLOWED_HOSTS doit contenir les hôtes de production explicites."
+    )
 
 
 # =====================================================
@@ -121,19 +152,6 @@ AI_MAX_TOKENS = int(
         "1024",
     )
 )
-
-MACEVO_IA_BASE_URL = os.getenv(
-    "MACEVO_IA_BASE_URL",
-    "http://127.0.0.1:8100",
-).rstrip("/")
-MACEVO_IA_SERVICE_TOKEN = os.getenv(
-    "MACEVO_IA_SERVICE_TOKEN",
-    "",
-)
-MACEVO_IA_TIMEOUT = int(
-    os.getenv("MACEVO_IA_TIMEOUT", "120")
-)
-
 
 # =====================================================
 # OpenAI
@@ -293,10 +311,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 # =====================================================
 
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
-DEPLOYMENT_ENV = os.getenv(
-    "ENVIRONMENT",
-    os.getenv("DJANGO_ENV", "development"),
-).strip().lower()
 
 if DATABASE_URL:
     parsed_database_url = urlsplit(DATABASE_URL)

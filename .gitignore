@@ -35,9 +35,7 @@ backend/**/storage/
 **/*.log
 **/*.pdf
 backend/ollama-test.json
-backend/MACEVO_IA/stream_test.json
 backend/exports/
-backend/MACEVO_IA/exports_test/
 backend/*.aux
 backend/**/*.aux
 backend/*.bcf

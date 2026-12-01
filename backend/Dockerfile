@@ -8,8 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # MACEVO compiles documents with pdfLaTeX/XeLaTeX and Biber, and uses
-# Tesseract for OCR. Keep the toolchain in the runtime image so both Django
-# services use the same, reproducible environment.
+# Tesseract for OCR. Keep the toolchain in the runtime image so the Django
+# backend can compile and analyze documents in one reproducible environment.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         biber \
@@ -34,5 +34,5 @@ COPY . /app
 
 EXPOSE 8000
 
-# Railway services override this command separately for the API and IA.
+# Railway runs the single MACEVO Django backend from this image.
 CMD ["sh", "scripts/start-main.sh"]
