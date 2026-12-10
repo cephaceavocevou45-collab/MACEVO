@@ -4,6 +4,17 @@
     "language": "Langue de l'application",
     "language_subtitle": "Choisissez la langue utilisée dans toute l'application MACEVO."
   },
+  "pwaInstall": {
+    "title": "Installez MACEVO",
+    "description": "Ajoutez MACEVO à votre écran d’accueil pour y accéder plus rapidement.",
+    "install": "Installer l’application",
+    "howToInstall": "Comment installer",
+    "appleInstructions": "Dans Safari, ouvrez le menu Partager pour ajouter MACEVO à l’écran d’accueil.",
+    "appleSteps": "Partager, puis « Sur l’écran d’accueil »",
+    "gotIt": "Compris",
+    "later": "Plus tard",
+    "close": "Fermer"
+  },
   "menu": {
     "dashboard": "Tableau de bord",
     "reports": "Rapports",

@@ -4,6 +4,17 @@
     "language": "应用语言",
     "language_subtitle": "选择在整个 MACEVO 应用程序中使用的语言。"
   },
+  "pwaInstall": {
+    "title": "安装 MACEVO",
+    "description": "将 MACEVO 添加到主屏幕，以便快速访问。",
+    "install": "安装应用",
+    "howToInstall": "安装方法",
+    "appleInstructions": "在 Safari 中打开分享菜单，将 MACEVO 添加到主屏幕。",
+    "appleSteps": "轻点分享，然后选择“添加到主屏幕”",
+    "gotIt": "知道了",
+    "later": "稍后",
+    "close": "关闭"
+  },
   "menu": {
     "dashboard": "仪表板",
     "reports": "报告",

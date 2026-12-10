@@ -4,6 +4,17 @@
     "language": "Application Language",
     "language_subtitle": "Choose the language used across the entire MACEVO application."
   },
+  "pwaInstall": {
+    "title": "Install MACEVO",
+    "description": "Add MACEVO to your home screen for quicker access.",
+    "install": "Install app",
+    "howToInstall": "How to install",
+    "appleInstructions": "In Safari, open the Share menu to add MACEVO to your Home Screen.",
+    "appleSteps": "Share, then “Add to Home Screen”",
+    "gotIt": "Got it",
+    "later": "Later",
+    "close": "Close"
+  },
   "menu": {
     "dashboard": "Dashboard",
     "reports": "Reports",

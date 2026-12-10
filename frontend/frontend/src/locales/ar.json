@@ -4,6 +4,17 @@
     "language": "لغة التطبيق",
     "language_subtitle": "اختر اللغة المستخدمة في تطبيق MACEVO بالكامل."
   },
+  "pwaInstall": {
+    "title": "ثبّت MACEVO",
+    "description": "أضف MACEVO إلى الشاشة الرئيسية للوصول إليه بسرعة.",
+    "install": "تثبيت التطبيق",
+    "howToInstall": "طريقة التثبيت",
+    "appleInstructions": "في Safari، افتح قائمة المشاركة لإضافة MACEVO إلى الشاشة الرئيسية.",
+    "appleSteps": "مشاركة، ثم «إضافة إلى الشاشة الرئيسية»",
+    "gotIt": "حسنًا",
+    "later": "لاحقًا",
+    "close": "إغلاق"
+  },
   "menu": {
     "dashboard": "لوحة التحكم",
     "reports": "التقارير",

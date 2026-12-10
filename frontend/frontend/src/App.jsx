@@ -9,10 +9,16 @@
  */
 
 import AppRoutes from "./routes/AppRoutes";
+import PwaInstallPrompt from "./components/PwaInstallPrompt";
 import "./styles/Global.css";
 
 function App() {
-  return <AppRoutes />;
+  return (
+    <>
+      <AppRoutes />
+      <PwaInstallPrompt />
+    </>
+  );
 }
 
 export default App;
