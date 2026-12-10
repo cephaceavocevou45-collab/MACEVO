@@ -12,6 +12,14 @@ import { ProfileProvider } from "./context/ProfileContext";
 import { SettingsProvider } from "./context/SettingsContext";
 import './i18n';
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js').catch((error) => {
+      console.error('Impossible d’enregistrer le service worker MACEVO:', error);
+    });
+  });
+}
+
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 ReactDOM.createRoot(document.getElementById("root")).render(
